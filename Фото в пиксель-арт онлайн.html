@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Фото в пиксель-арт онлайн</title>
+<meta name="claude:search" content="Бесплатный онлайн-инструмент: загружаешь фото, он превращает его в пиксель-арт. Можно выбрать размер пикселя, число цветов, палитру Game Boy или чёрно-белую и включить узор-дизеринг, затем скачать PNG. Всё считается в браузере, фото никуда не отправляется. Оформление в духе ретро-игр: чёрные панели, лаймовый акцент, пиксельный шрифт.">
+<meta name="description" content="Превратите фото в пиксель-арт онлайн: выберите размер пикселя и палитру, скачайте PNG. Работает в браузере, снимок не загружается на сервер.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090c07; --grid:rgba(182,255,94,.07); --ink:#e9f7d8; color-scheme:dark;
+  --panel:#0d110b; --panel2:#171f13; --txt:#e9f7d8; --mut:#9db28a; --acc:#b6ff5e; --line:#2a3623;
+  --px:"Press Start 2P",ui-monospace,Menlo,Consolas,monospace; --body:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background-color:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(20px,5vw,48px) clamp(16px,4vw,32px) 64px}
+h1{font:400 clamp(18px,5.2vw,46px)/1.35 var(--px);margin:0 0 18px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.lead{max-width:60ch;margin:0 0 28px;font-size:17px}
+.panel{display:grid;gap:0;background:var(--panel);color:var(--txt);border-radius:6px;overflow:hidden;border:2px solid var(--line)}
+@media(min-width:860px){.panel{grid-template-columns:minmax(0,1fr) 340px}}
+.stage{position:relative;padding:16px;background:var(--panel);display:flex;flex-direction:column;gap:12px;min-width:0}
+.stage.drag{outline:3px dashed var(--acc);outline-offset:-10px}
+#out{width:min(100%,calc(72vh * var(--arn,1)));aspect-ratio:var(--ar,1/1);margin:0 auto;image-rendering:pixelated;display:block}
+.status{font-size:14px;color:var(--mut);min-height:1.5em;margin:0}
+.ctrl{padding:16px;background:var(--panel2);border-top:2px solid var(--line);display:flex;flex-direction:column;gap:18px}
+@media(min-width:860px){.ctrl{border-top:0;border-left:2px solid var(--line)}}
+label,.lab{font:600 14px/1.3 var(--body);display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
+.lab b{font:400 12px var(--px);color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+select{width:100%;padding:10px;border-radius:4px;background:var(--panel);color:var(--txt);border:2px solid var(--line);font:600 15px var(--body)}
+.chk{display:flex;align-items:center;gap:10px;font:600 14px var(--body);margin:0}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.btn{font:400 12px/1.4 var(--px);padding:14px 12px;border-radius:4px;border:2px solid var(--acc);cursor:pointer;text-align:center}
+.btn.main{background:var(--acc);color:#0b1204}
+.btn.alt{background:transparent;color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.orig{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mut)}
+#thumb{width:84px;height:auto;border:2px solid var(--line);image-rendering:auto}
+.info{font:400 11px/1.6 var(--px);color:var(--acc);margin:0}
+.about{margin-top:48px;max-width:68ch}
+.about h2{font:400 15px/1.5 var(--px);margin:32px 0 12px}
+.about p{margin:0 0 12px}
+details{border-top:2px solid var(--line);padding:12px 0}
+details:last-of-type{border-bottom:2px solid var(--line)}
+summary{cursor:pointer;font-weight:800}
+details p{margin:8px 0 0}
+@media(min-width:700px){body{font-size:17px}.lead{font-size:19px}}
+@media(min-width:1000px){
+  body{font-size:19px}
+  .wrap{max-width:1240px}
+  h1{font-size:clamp(34px,3.6vw,54px)}
+  .lead{font-size:23px;max-width:62ch}
+  .panel{grid-template-columns:minmax(0,1fr) 430px}
+  .stage{padding:24px}
+  .ctrl{padding:26px;gap:24px}
+  label,.lab{font-size:18px}
+  .lab b{font-size:15px}
+  select{font-size:19px;padding:13px}
+  .chk{font-size:18px}.chk input{width:24px;height:24px}
+  .btn{font-size:15px;padding:19px 14px}
+  .status{font-size:17px}
+  .info{font-size:14px}
+  .orig{font-size:17px}
+  #thumb{width:112px}
+  .about{max-width:80ch}
+  .about h2{font-size:21px}
+  summary{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Фото в пиксель-арт</h1>
+  <p class="lead">Загрузите снимок, и он превратится в крупные квадратики, как в играх на старых приставках. Фото никуда не отправляется: всё считается у вас в браузере.</p>
+
+  <div class="panel">
+    <div class="stage" id="stage">
+      <canvas id="out" width="64" height="64" aria-label="Результат: фото в виде пиксель-арта"></canvas>
+      <p class="status" id="msg" role="status">Это пример. Нажмите «Выбрать фото» или перетащите снимок сюда.</p>
+    </div>
+
+    <div class="ctrl">
+      <input type="file" id="file" accept="image/*" hidden>
+      <button class="btn main" id="pick" type="button">Выбрать фото</button>
+
+      <div class="orig"><canvas id="thumb" width="84" height="84" aria-label="Исходное фото"></canvas><span>Исходное фото</span></div>
+
+      <div>
+        <label class="lab" for="w">Размер картинки <b id="wv">64</b></label>
+        <input type="range" id="w" min="16" max="200" value="64">
+        <p class="status" style="margin-top:4px">Меньше пикселей на ширину, значит крупнее квадраты.</p>
+      </div>
+
+      <div>
+        <label for="cl">Цвета</label>
+        <select id="cl">
+          <option value="orig">Как на фото</option>
+          <option value="k:64">64 цвета</option>
+          <option value="k:32">32 цвета</option>
+          <option value="k:16" selected>16 цветов</option>
+          <option value="k:8">8 цветов</option>
+          <option value="k:4">4 цвета</option>
+          <option value="pal:gb">Game Boy, 4 оттенка зелёного</option>
+          <option value="pal:bw">Чёрно-белый</option>
+        </select>
+      </div>
+
+      <p class="chk"><input type="checkbox" id="di"><label for="di" style="margin:0">Узор вместо плавных переходов</label></p>
+
+      <p class="info" id="info"></p>
+      <button class="btn alt" id="dl" type="button">Скачать PNG</button>
+    </div>
+  </div>
+
+  <section class="about">
+    <h2>Как это работает</h2>
+    <p>Страница уменьшает фото до нужного числа пикселей по ширине, затем ограничивает набор цветов и показывает каждый пиксель крупным квадратом. Скачанный файл сохраняется в большом размере, поэтому квадратики остаются чёткими.</p>
+    <h2>Какой размер выбрать</h2>
+    <p>Для аватарки хватит 32–48 пикселей в ширину, для портрета лучше 64–96, для пейзажа 100–160. Чем меньше цветов, тем больше результат похож на настоящую игровую графику.</p>
+    <h2>Вопросы</h2>
+    <details><summary>Фото уходит на сервер?</summary><p>Нет. Картинка обрабатывается прямо в вашем браузере и нигде не сохраняется.</p></details>
+    <details><summary>Что за узор вместо плавных переходов?</summary><p>Когда цветов мало, переходы получаются резкими. Узор из точек (его называют дизерингом) создаёт видимость промежуточных оттенков, как в старых играх.</p></details>
+    <details><summary>Какие файлы можно загружать?</summary><p>Любые картинки, которые открывает браузер: JPG, PNG, WebP. Результат сохраняется в PNG.</p></details>
+  </section>
+</div>
+
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var W = $("#w"), CL = $("#cl"), DI = $("#di"), out = $("#out"), thumb = $("#thumb"),
+      info = $("#info"), msg = $("#msg"), file = $("#file"), stage = $("#stage"), dlb = $("#dl");
+  var src = null, dl = null;
+  var PAL = { gb: ["#0f380f", "#306230", "#8bac0f", "#9bbc0f"], bw: ["#000000", "#ffffff"] };
+  var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+  function cv(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+  function hex(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function say(t) { msg.textContent = t; }
+
+  // уменьшаем картинку вдвое ступенями: так в пиксели попадает среднее по области, а не случайная точка
+  function shrink(s, w, h) {
+    var c = s;
+    while (c.width / 2 >= w && c.height / 2 >= h) {
+      var n = cv(c.width >> 1, c.height >> 1);
+      n.getContext("2d").drawImage(c, 0, 0, n.width, n.height); c = n;
+    }
+    var o = cv(w, h), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(c, 0, 0, w, h);
+    return o;
+  }
+
+  // набор из k самых «типичных» цветов картинки (метод медианного сечения)
+  function medianCut(px, k) {
+    var boxes = [px];
+    while (boxes.length < k) {
+      var bi = -1, bs = 0, bc = 0;
+      boxes.forEach(function (b, i) {
+        if (b.length < 2) return;
+        for (var c = 0; c < 3; c++) {
+          var mn = 255, mx = 0;
+          for (var j = 0; j < b.length; j++) { var v = b[j][c]; if (v < mn) mn = v; if (v > mx) mx = v; }
+          var s = (mx - mn) * Math.sqrt(b.length);
+          if (s > bs) { bs = s; bi = i; bc = c; }
+        }
+      });
+      if (bi < 0) break;
+      var b = boxes[bi].sort(function (a, z) { return a[bc] - z[bc]; }), m = b.length >> 1;
+      boxes.splice(bi, 1, b.slice(0, m), b.slice(m));
+    }
+    return boxes.map(function (b) {
+      var s = [0, 0, 0];
+      b.forEach(function (p) { s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; });
+      return s.map(function (v) { return Math.round(v / b.length); });
+    });
+  }
+
+  function render() {
+    if (!src) return;
+    var cols = +W.value, rows = Math.max(1, Math.round(cols * src.height / src.width));
+    var id = shrink(src, cols, rows).getContext("2d").getImageData(0, 0, cols, rows), d = id.data;
+    var mode = CL.value, pal = null;
+    if (mode.indexOf("pal:") === 0) pal = PAL[mode.slice(4)].map(hex);
+    else if (mode.indexOf("k:") === 0) {
+      var pts = []; for (var i = 0; i < d.length; i += 4) pts.push([d[i], d[i + 1], d[i + 2]]);
+      pal = medianCut(pts, +mode.slice(2));
+    }
+    if (pal) {
+      var amp = DI.checked ? 0.9 * 255 / Math.cbrt(pal.length) : 0;
+      for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
+        var p = (y * cols + x) * 4, o = amp ? (BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.47) * amp : 0;
+        var r = d[p] + o, g = d[p + 1] + o, b = d[p + 2] + o, bi = 0, bd = 1e9;
+        for (var k = 0; k < pal.length; k++) {
+          var q = pal[k], dr = r - q[0], dg = g - q[1], db = b - q[2], dd = dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11;
+          if (dd < bd) { bd = dd; bi = k; }
+        }
+        d[p] = pal[bi][0]; d[p + 1] = pal[bi][1]; d[p + 2] = pal[bi][2]; d[p + 3] = 255;
+      }
+    }
+    out.width = cols; out.height = rows;
+    out.style.setProperty("--ar", cols + "/" + rows);
+    out.style.setProperty("--arn", cols / rows);
+    out.getContext("2d").putImageData(id, 0, 0);
+    info.textContent = cols + " × " + rows + " пикселей" + (pal ? ", цветов: " + pal.length : "");
+  }
+
+  function setSource(w, h, draw) {
+    var s = Math.min(1, 1024 / Math.max(w, h)), cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+    var c = cv(cw, ch), g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, cw, ch); draw(g, cw, ch);
+    src = c;
+    var tw = 84, th = Math.max(1, Math.round(84 * ch / cw));
+    thumb.width = tw; thumb.height = th; thumb.getContext("2d").drawImage(c, 0, 0, tw, th);
+    render();
+  }
+
+  // пример: нарисованная планета, чтобы эффект был виден сразу
+  function demo() {
+    var seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    setSource(512, 512, function (g) {
+      g.fillStyle = "#0b1020"; g.fillRect(0, 0, 512, 512);
+      for (var i = 0; i < 70; i++) { g.fillStyle = "rgba(255,255,255," + (0.25 + rnd() * 0.6) + ")"; g.fillRect(rnd() * 512, rnd() * 512, 2, 2); }
+      var r = g.createRadialGradient(200, 190, 20, 256, 256, 200);
+      r.addColorStop(0, "#7fdcff"); r.addColorStop(0.55, "#1f6fc4"); r.addColorStop(1, "#0a2a6a");
+      g.fillStyle = r; g.beginPath(); g.arc(256, 256, 190, 0, 7); g.fill();
+      g.save(); g.beginPath(); g.arc(256, 256, 190, 0, 7); g.clip();
+      for (var j = 0; j < 16; j++) { g.fillStyle = rnd() > 0.5 ? "#3f9a3a" : "#74c64c"; g.beginPath(); g.ellipse(80 + rnd() * 350, 80 + rnd() * 350, 20 + rnd() * 55, 12 + rnd() * 35, rnd() * 3, 0, 7); g.fill(); }
+      for (var k = 0; k < 10; k++) { g.fillStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.ellipse(80 + rnd() * 350, 80 + rnd() * 350, 25 + rnd() * 45, 6 + rnd() * 10, rnd() * 3, 0, 7); g.fill(); }
+      g.restore();
+    });
+  }
+
+  function readFile(f) {
+    if (!f || !/^image\//.test(f.type)) { say("Это не картинка. Выберите JPG, PNG или WebP."); return; }
+    var u = URL.createObjectURL(f), im = new Image();
+    im.onload = function () {
+      setSource(im.naturalWidth, im.naturalHeight, function (g, w, h) { g.drawImage(im, 0, 0, w, h); });
+      URL.revokeObjectURL(u); say("");
+    };
+    im.onerror = function () { URL.revokeObjectURL(u); say("Не удалось открыть этот файл. Попробуйте другой снимок."); };
+    im.src = u;
+  }
+
+  function save(blob) {
+    if (dl) { dl.save({ filename: "pixel-art.png", data: blob }).catch(function () {}); return; }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "pixel-art.png";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+
+  W.addEventListener("input", function () { $("#wv").textContent = W.value; render(); });
+  CL.addEventListener("change", render);
+  DI.addEventListener("change", render);
+  $("#pick").addEventListener("click", function () { file.click(); });
+  file.addEventListener("change", function () { readFile(file.files[0]); file.value = ""; });
+  ["dragenter", "dragover"].forEach(function (t) { stage.addEventListener(t, function (e) { e.preventDefault(); stage.classList.add("drag"); }); });
+  ["dragleave", "drop"].forEach(function (t) { stage.addEventListener(t, function (e) { e.preventDefault(); stage.classList.remove("drag"); }); });
+  stage.addEventListener("drop", function (e) { readFile(e.dataTransfer.files[0]); });
+  document.addEventListener("paste", function (e) {
+    var it = [].slice.call(e.clipboardData ? e.clipboardData.items : []).filter(function (x) { return /^image\//.test(x.type); })[0];
+    if (it) readFile(it.getAsFile());
+  });
+  dlb.addEventListener("click", function () {
+    var sc = Math.max(1, Math.floor(1024 / out.width)), c = cv(out.width * sc, out.height * sc), g = c.getContext("2d");
+    g.imageSmoothingEnabled = false; g.drawImage(out, 0, 0, c.width, c.height);
+    c.toBlob(function (b) { if (b) save(b); }, "image/png");
+  });
+
+  demo();
+  try { if (window.claude && claude.use) claude.use("downloads").then(function (d) { dl = d; }, function () {}); } catch (e) {}
+})();
+</script>
+</body>
+</html>
